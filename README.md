@@ -14,7 +14,7 @@
 
 [Getting Started](#getting-started) · [Limitations](#limitations) · [Build](#build) · [Support](#support) · [License](#license)
 
-Unofficial snap packaging for [Ziggity](https://github.com/simoarpe/ziggity).
+Unofficial snap packaging for [Ziggity](https://github.com/simoarpe/ziggity), a keyboard-driven Git interface for reviewing diffs and managing changes in the terminal.
 
 </div>
 
