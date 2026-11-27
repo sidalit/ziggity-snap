@@ -1,0 +1,83 @@
+name: ziggity
+base: core26
+version: '0.67.0'
+title: Ziggity
+icon: snap/gui/ziggity.png
+summary: A keyboard-driven terminal interface for Git
+description: |
+  Ziggity is a Git terminal interface for reviewing diffs, staging
+  changes, committing, and managing branches in a local repository.
+  The snap includes Git with HTTPS transport.
+license: MIT
+grade: stable
+confinement: strict
+website: https://ziggity.dev/
+source-code:
+  - https://github.com/simoarpe/ziggity
+  - https://github.com/sidalit/ziggity-snap
+issues:
+  - https://github.com/simoarpe/ziggity/issues
+  - https://github.com/sidalit/ziggity-snap/issues
+contact: https://github.com/sidalit/ziggity-snap/issues
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  ziggity:
+    command: bin/ziggity
+    environment:
+      PATH: $SNAP/usr/bin:$PATH
+      GIT_EXEC_PATH: $SNAP/usr/lib/git-core
+      GIT_CONFIG_GLOBAL: $SNAP_USER_COMMON/.gitconfig
+      GIT_TEMPLATE_DIR: $SNAP/usr/share/git-core/templates
+      XDG_CONFIG_HOME: $SNAP_USER_COMMON/.config
+    plugs:
+      - home
+      - network
+      - removable-media
+
+parts:
+  zig:
+    plugin: dump
+    source:
+      - to amd64: https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
+      - to arm64: https://ziglang.org/download/0.17.1/zig-aarch64-linux-0.17.1.tar.xz
+    source-checksum:
+      - to amd64: sha256/3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
+      - to arm64: sha256/a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795
+    organize:
+      '*': zig/
+    prime:
+      - -*
+
+  ziggity:
+    plugin: nil
+    source: https://github.com/simoarpe/ziggity.git
+    source-tag: v$SNAPCRAFT_PROJECT_VERSION
+    source-depth: 1
+    after: [zig]
+    override-build: |
+      case "$CRAFT_ARCH_BUILD_FOR" in
+        amd64) target=x86_64-linux-musl ;;
+        arm64) target=aarch64-linux-musl ;;
+        *) exit 1 ;;
+      esac
+      "$CRAFT_STAGE/zig/zig" build -Dtarget="$target" -Doptimize=ReleaseSafe --prefix "$CRAFT_PART_INSTALL"
+      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/share/doc/ziggity/LICENSE"
+
+  git:
+    plugin: nil
+    build-packages:
+      - git
+    build-attributes: [enable-patchelf]
+    stage-slices:
+      - git_http-support
+    override-build: |
+      git_core=$(git --exec-path)
+      install -Dm755 "$git_core/git-submodule" "$CRAFT_PART_INSTALL/usr/lib/git-core/git-submodule"
+      install -Dm644 "$git_core/git-sh-setup" "$CRAFT_PART_INSTALL/usr/lib/git-core/git-sh-setup"
+      install -Dm644 "$git_core/git-sh-i18n" "$CRAFT_PART_INSTALL/usr/lib/git-core/git-sh-i18n"
+      install -d "$CRAFT_PART_INSTALL/usr/share/git-core"
+      cp -a /usr/share/git-core/templates "$CRAFT_PART_INSTALL/usr/share/git-core/"
