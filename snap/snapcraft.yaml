@@ -40,15 +40,16 @@ apps:
 
 parts:
   zig:
-    plugin: dump
+    plugin: nil
     source:
       - to amd64: https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
       - to arm64: https://ziglang.org/download/0.17.1/zig-aarch64-linux-0.17.1.tar.xz
     source-checksum:
       - to amd64: sha256/3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
       - to arm64: sha256/a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795
-    organize:
-      '*': zig/
+    override-build: |
+      mkdir -p "$CRAFT_PART_INSTALL/zig"
+      cp -a "$CRAFT_PART_SRC"/. "$CRAFT_PART_INSTALL/zig/"
     prime:
       - -*
 
@@ -64,6 +65,14 @@ parts:
         arm64) target=aarch64-linux-musl ;;
         *) exit 1 ;;
       esac
+      # Zig 0.17 rejects the whole resolv.conf when a nameserver carries an
+      # IPv6 zone (fe80::1%eth0), which LXD build instances list. Drop those
+      # lines, only inside the disposable build instance.
+      if [ -n "${CRAFT_MANAGED_MODE:-}" ] && grep -q '^nameserver .*%' /etc/resolv.conf; then
+        grep -v '^nameserver .*%' /etc/resolv.conf > /tmp/resolv.conf
+        rm -f /etc/resolv.conf
+        mv /tmp/resolv.conf /etc/resolv.conf
+      fi
       "$CRAFT_STAGE/zig/zig" build -Dtarget="$target" -Doptimize=ReleaseSafe --prefix "$CRAFT_PART_INSTALL"
       install -Dm644 LICENSE "$CRAFT_PART_INSTALL/share/doc/ziggity/LICENSE"
 
