@@ -12,7 +12,7 @@
 [![Maintainer: sidaliteir](https://img.shields.io/badge/Maintainer-sidaliteir-2C8C3C?logo=snapcraft&logoColor=white)](https://snapcraft.io/publisher/sidaliteir)
 ![Architectures: amd64 and arm64](https://img.shields.io/badge/Architectures-amd64%20%7C%20arm64-2C8C3C?logo=linux&logoColor=white)
 
-[Getting Started](#getting-started) · [Limitations](#limitations) · [Build](#build) · [Support](#support) · [License](#license)
+[Getting Started](#getting-started) · [Configure](#configure) · [Limitations](#limitations) · [Build](#build) · [Support](#support) · [License](#license)
 
 Unofficial snap packaging for [Ziggity](https://github.com/simoarpe/ziggity), a keyboard-driven Git interface for reviewing diffs and managing changes in the terminal.
 
@@ -35,6 +35,10 @@ To open a checkout on mounted removable media:
 ```bash
 sudo snap connect ziggity:removable-media
 ```
+
+## Configure
+
+There are no `snap set` options.
 
 ## Limitations
 
