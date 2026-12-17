@@ -56,4 +56,4 @@ snapcraft pack
 
 ## License
 
-Snap packaging: [MIT](LICENSE).
+Snap packaging: [MIT](https://github.com/sidalit/ziggity-snap/blob/main/LICENSE).
