@@ -5,9 +5,21 @@ title: Ziggity
 icon: snap/gui/ziggity.png
 summary: A keyboard-driven terminal interface for Git
 description: |
-  Ziggity is a Git terminal interface for reviewing diffs, staging
-  changes, committing, and managing branches in a local repository.
-  The snap includes Git with HTTPS transport.
+  Ziggity is a Git terminal interface for reviewing diffs, staging changes,
+  committing and managing branches in a local repository.
+
+  **Getting started**
+
+  Run it in a Git repository:
+
+     cd ~/my-project
+     ziggity
+
+  **Access**
+
+  Ziggity can use repositories in your home directory, and remotes over HTTPS.
+  SSH keys, credentials, editors and Git settings from your system are not
+  available to it.
 license: MIT
 grade: stable
 confinement: strict
